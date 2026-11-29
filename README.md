@@ -4,13 +4,40 @@ Self-hosted WhatsApp API, operator inbox and n8n integration. This public reposi
 
 ![Rimberio operator console: chat list and a business conversation with reply buttons, a menu list and call-to-action buttons](screenshots/inbox-business-chat.png)
 
-| Business lists open as a dialog | Contact info with the business profile |
+<details>
+<summary><strong>More screenshots</strong>: business messages, multiple numbers, webhooks, API</summary>
+
+#### Business messages
+
+| Lists open as a dialog | Contact info with the business profile |
 |---|---|
 | ![List dialog](screenshots/list-dialog.png) | ![Contact info](screenshots/contact-info.png) |
-| **Group chat with link previews and reactions** | **Light theme** |
-| ![Group chat](screenshots/group-chat.png) | ![Light theme](screenshots/inbox-light.png) |
 
-Screenshots use invented demo contacts and businesses.
+#### Multiple WhatsApp numbers in one inbox
+
+| Switch between numbers, or see all chats together | Linked numbers and their settings |
+|---|---|
+| ![Account switcher](screenshots/multiple-accounts.png) | ![Linked numbers](screenshots/linked-numbers.png) |
+
+#### Automation and API
+
+| Interactive API reference (Swagger) | Webhooks with delivery history and replay |
+|---|---|
+| ![API reference](screenshots/api-docs.png) | ![Webhooks](screenshots/webhooks.png) |
+| **Scoped API keys** (read, send, admin) | **Auto-reply rules**: keywords, regex, business hours, calls |
+| ![API keys](screenshots/api-keys.png) | ![Auto-reply rules](screenshots/auto-reply-rules.png) |
+
+#### More
+
+| Groups with link previews and reactions | Call history |
+|---|---|
+| ![Group chat](screenshots/group-chat.png) | ![Calls](screenshots/calls.png) |
+| **Uptime and message volume** | **Light theme** |
+| ![History](screenshots/history.png) | ![Light theme](screenshots/inbox-light.png) |
+
+</details>
+
+Screenshots use invented demo contacts, businesses and keys.
 
 ## Deploy
 

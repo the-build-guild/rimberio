@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Console: Settings ▸ Sessions ▸ Webhook shows the saved webhook (URL, events, enabled). It
+  always showed an empty form, so saving it again could replace the configuration by mistake.
+  The signing secret is never shown in full; the form says when one is saved and that saving
+  with the secret field blank removes it.
+- Documentation: README and Docker Hub screenshots of the console, the account switcher, linked
+  numbers, webhooks, API keys, auto-reply rules and the API reference (demo data only).
+- n8n publishing workflow supports npm trusted publishing (no stored npm token).
+
 ## 0.3.3
 
 - n8n 0.1.13: the credential's documentation link and the plugin README point to the public API

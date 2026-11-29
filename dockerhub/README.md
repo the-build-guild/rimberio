@@ -14,9 +14,13 @@ The image requires PostgreSQL and persistent storage. Use the installer or Compo
 
 ![Contact info with the business profile](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/contact-info.png)
 
-![Business list opened as a dialog](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/list-dialog.png)
+![Several WhatsApp numbers in one inbox](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/multiple-accounts.png)
 
-Screenshots use invented demo contacts and businesses. More on [GitHub](https://github.com/the-build-guild/rimberio).
+![Interactive API reference](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/api-docs.png)
+
+![Webhooks with delivery history](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/webhooks.png)
+
+Screenshots use invented demo contacts, businesses and keys. More on [GitHub](https://github.com/the-build-guild/rimberio#readme).
 
 ## Install with automatic HTTPS
 
