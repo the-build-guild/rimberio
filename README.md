@@ -2,6 +2,16 @@
 
 Self-hosted WhatsApp API, operator inbox and n8n integration. This public repository contains deployment files, documentation, examples and the MIT-licensed n8n community plugin. Application source remains private; deployment uses prebuilt Docker images.
 
+![Rimberio operator console: chat list and a business conversation with reply buttons, a menu list and call-to-action buttons](screenshots/inbox-business-chat.png)
+
+| Business lists open as a dialog | Contact info with the business profile |
+|---|---|
+| ![List dialog](screenshots/list-dialog.png) | ![Contact info](screenshots/contact-info.png) |
+| **Group chat with link previews and reactions** | **Light theme** |
+| ![Group chat](screenshots/group-chat.png) | ![Light theme](screenshots/inbox-light.png) |
+
+Screenshots use invented demo contacts and businesses.
+
 ## Deploy
 
 Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.3` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.

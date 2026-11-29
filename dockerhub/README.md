@@ -10,6 +10,14 @@ docker pull {{REPOSITORY}}:{{VERSION}}
 
 The image requires PostgreSQL and persistent storage. Use the installer or Compose deployment below to provision them together.
 
+![Rimberio operator console: chat list and a business conversation with reply buttons and a menu list](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/inbox-business-chat.png)
+
+![Contact info with the business profile](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/contact-info.png)
+
+![Business list opened as a dialog](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/list-dialog.png)
+
+Screenshots use invented demo contacts and businesses. More on [GitHub](https://github.com/the-build-guild/rimberio).
+
 ## Install with automatic HTTPS
 
 Use an Ubuntu or Debian VPS with persistent storage, at least 2 GB RAM for one linked number, and Docker Compose. We recommend 4 GB RAM; additional linked numbers need roughly 1 GB each for Chromium.
