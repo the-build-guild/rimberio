@@ -1,5 +1,83 @@
 # Changelog
 
+## 0.3.3
+
+- n8n 0.1.13: the credential's documentation link and the plugin README point to the public API
+  guide; they led to a page that does not exist.
+- Show buttons and lists in business messages (chatbots, WhatsApp Business API, delivery and
+  bank notifications) the way WhatsApp does, and answer them: pressing a reply button sends a
+  real button reply, and a list opens a dialog to pick and send an option. Link, call and
+  copy-code buttons work too. List messages previously appeared as empty bubbles, and buttons were
+  missing entirely. Photo headers on these messages now load in full instead of as a preview.
+- API: messages carry a new `interactive` field (header, footer, buttons, list) in chat history,
+  search, the `message` webhook and the live event stream. `body` now holds the text of list
+  and call-to-action messages, which was empty. New
+  `POST /v1/whatsapp/sessions/{id}/messages/{messageId}/interactive-reply` presses a reply button
+  (`buttonId`) or chooses a list option (`rowId`).
+- Fix every message being reported as forwarded in the `message` webhook (`forwarded`), the
+  Cloud API compatible webhook and message history (`isForwarded`).
+- Console, compared side by side with WhatsApp Web:
+  - Group members who are not in your contacts show as "~ profile name" with their phone number,
+    instead of a long internal number; the same in the chat list.
+  - "Forwarded" label on forwarded messages.
+  - Urdu, Arabic and other right-to-left text is right-aligned, as in WhatsApp.
+  - Documents show as a file card with name, page count, type and size.
+  - Lines starting with "* " or "- " show as bullet points.
+  - Groups where only admins can post show "Only admins can send messages" instead of a message
+    box.
+  - The chat stays at the newest message while photos and videos load in.
+  - Chat names follow WhatsApp's own rules: the chat list names a business only when WhatsApp
+    does (blue-tick businesses), and the chat header shows a verified business's name (for
+    example "TCS Private Limited") even when the list shows its number.
+  - Group events in the conversation: "~Ali added +92…", "You removed …", "… left", admin
+    changes, group name and settings changes, and disappearing-message changes.
+  - The group header lists the members (saved contacts, then profile names, then numbers, then
+    "You"), as WhatsApp does.
+  - Web links in messages open in a new tab, and phone numbers in messages open a new chat with
+    that number (after checking it is on WhatsApp).
+  - Messages longer than 768 characters are shortened with "Read more", cut at the same place
+    as in WhatsApp.
+  - Phone numbers are written the way WhatsApp writes them ("+92 300 1234567",
+    "+1 (555) 123-4567") throughout the console. Contact search still matches typed digits.
+  - The chat list, desktop notifications, search results and the reply bar show message text
+    without formatting markers ("Payment Safety Alert!", not "*Payment Safety Alert!*"). Reply
+    quotes show the quoted text formatted, its first paragraph only, as WhatsApp does.
+  - Links show WhatsApp's preview card: the image, title, description and site.
+  - New chat: typing a phone number in the search box checks it is on WhatsApp and offers it to
+    chat with, as the dial pad does; contacts are also found by their number's digits.
+  - Typography matches WhatsApp Web (same font, message text 14px on 20px lines, 16px chat
+    header, 22px message box line).
+  - The settings drawer ends with a compact version line (name, version, update state) instead
+    of the large logo; it opens Settings ▸ Updates.
+  - Status updates and channel posts no longer appear as conversations (or inside the poster's
+    chat) when they arrive, and no longer raise message notifications.
+  - Clicking a photo that has not loaded downloads it in place, as in WhatsApp; clicking the
+    loaded photo opens the viewer.
+  - Contact info follows WhatsApp's panel: business name, number, category and opening hours
+    at the top; the business profile (description with Read more, hours, address, website,
+    email); media, links and docs with the latest photos; starred messages, mute,
+    disappearing messages and encryption; about and phone number; groups in common; add to
+    favourites, add to list, clear, block and delete. More compact, on one surface.
+  - Hover highlights are inset rounded rectangles throughout (contact info, new chat, starred
+    messages, search results, menus, list dialog, settings profile, diagnostics).
+  - The side rail uses WhatsApp-style glyphs in WhatsApp's order and sizes (Chats filled when
+    open, Calls, Status, Channels, Groups), then a divider and this console's own tools.
+  - Captions under photos have normal padding; portrait videos no longer leave an empty strip.
+  - Right after a server restart, opening a chat shows its recent messages instead of only the
+    last one.
+- API: `GET /v1/whatsapp/sessions/{id}/contacts/{contactId}` adds `business` (profile),
+  `chat` (media, link and document counts, disappearing-messages timer) and `recentMedia`.
+  `country` is now taken from the real phone number (it could name the wrong country for a
+  contact addressed by LID). The `message_live` event no longer carries status updates or
+  channel posts; the `message` webhook is unchanged.
+- API: chat history messages carry `linkPreview` (url, title, description, small image), and
+  `GET /v1/whatsapp/sessions/{id}/messages/{messageId}/link-preview-image` returns the large
+  preview image.
+- Console: the update notice in Settings opens Settings ▸ Updates, and the Updates entry is
+  marked "New" while a release is waiting. The console re-reads the update status every hour.
+- Settings ▸ Updates says when the server runs a development build, which is not compared with
+  releases, instead of "Up to date".
+
 ## 0.3.2
 
 - Fix linking new numbers (and re-linking logged-out ones): WhatsApp now serves a separate

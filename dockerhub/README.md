@@ -32,6 +32,7 @@ For manual Compose deployment, provider instructions, cloud-init and Terraform:
 ## Features
 
 - Operator inbox with cached conversations, paginated history, media and live updates.
+- Business messages as WhatsApp shows them: reply buttons, lists, link previews and contact info with business profiles. Buttons and list options can be answered from the console or the API.
 - REST API, webhooks, Server-Sent Events, queued sends and auto-reply rules.
 - Multiple WhatsApp numbers, scoped API keys, audit logs and session backup tools.
 - n8n community package: [`@thebuildguild/n8n-nodes-rimberio`](https://www.npmjs.com/package/@thebuildguild/n8n-nodes-rimberio).

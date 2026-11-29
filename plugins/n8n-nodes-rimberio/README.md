@@ -66,17 +66,21 @@ Do not retry a queued send. The final result arrives later as a Message Sent tri
 
 ## Compatibility
 
-Requires n8n 1.x and Node 20.15+. Tested against Rimberio 0.1.x.
+Requires n8n 1.x and Node 20.15+, and Rimberio 0.3.0 or later.
 
 ## Documentation and support
 
 - Rimberio documentation: https://github.com/the-build-guild/rimberio
-- API reference: https://github.com/the-build-guild/rimberio/blob/main/docs/api.md
+- API reference: https://github.com/the-build-guild/rimberio/blob/main/endpoints.md
 - Report an issue: https://github.com/the-build-guild/rimberio/issues
 
 ## License
 
 MIT
+
+## Version 0.1.13
+
+The credential's documentation link and this README's API reference link point to the public API guide (they led to a missing page).
 
 ## Version 0.1.12
 

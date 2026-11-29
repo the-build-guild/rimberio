@@ -4,7 +4,7 @@ Self-hosted WhatsApp API, operator inbox and n8n integration. This public reposi
 
 ## Deploy
 
-Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.2` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
+Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.3` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/the-build-guild/rimberio/main/install.sh -o install-rimberio.sh
@@ -20,6 +20,7 @@ For manual installation, copy `docker-compose.yml` and `.env.example`, generate 
 ## Features and documentation
 
 - Operator console: conversations, paginated history, media, calls, contacts, groups, status and channels.
+- Business messages as WhatsApp shows them: reply buttons, lists, link and call buttons, link previews; buttons and list options can be answered from the console or the API.
 - REST API, webhooks, SSE event feed, queued sends and auto-reply rules.
 - Scoped API keys, audit logs, session backup and operational diagnostics.
 - [API guide](endpoints.md); enable Swagger in Settings to browse your instance's exact API at `/api-docs`. Download its OpenAPI document at `/api-docs-json`.
@@ -30,7 +31,7 @@ For manual installation, copy `docker-compose.yml` and `.env.example`, generate 
 
 In self-hosted n8n, open Settings ▸ Community nodes and install `@thebuildguild/n8n-nodes-rimberio`. Use a scoped API key; the trigger requires admin scope to register its webhook. [Plugin source and documentation](plugins/n8n-nodes-rimberio/README.md).
 
-The 0.1.12 plugin supports chat pagination, cursor-based history and browser-compatible video download on Rimberio 0.3.0. It does not fetch every conversation's history during initial loading.
+The 0.1.13 plugin supports chat pagination, cursor-based history and browser-compatible video download on Rimberio 0.3.0 and later. It does not fetch every conversation's history during initial loading.
 
 ## Upgrades and backups
 

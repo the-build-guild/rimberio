@@ -1,6 +1,6 @@
 {
   "name": "@thebuildguild/n8n-nodes-rimberio",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "n8n node for Rimberio: send and receive WhatsApp messages through a self-hosted Rimberio instance.",
   "keywords": [
     "n8n-community-node-package",

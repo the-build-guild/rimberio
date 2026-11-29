@@ -3377,6 +3377,207 @@
         ]
       }
     },
+    "/v1/whatsapp/sessions/{id}/messages/{messageId}/link-preview-image": {
+      "get": {
+        "description": "The large preview image of a message with a link (`linkPreview.hasLargeImage`), else its small one. Base64 JPEG, as WhatsApp stored it with the message; nothing is fetched from the linked site.",
+        "operationId": "MessagesController_linkPreviewImage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Message id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ mimetype, base64 }"
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The message has no preview image."
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a link preview's image",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/messages/{messageId}/interactive-reply": {
+      "post": {
+        "description": "Answers a business message's reply button (`buttonId`) or list option (`rowId`) the way WhatsApp does: the business receives a button or list reply with the selected id, quoting its message. Ids come from the message's `interactive` field. Link, call and copy buttons are not answered here.",
+        "operationId": "MessagesController_interactiveReply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Id of the message with the buttons or list",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InteractiveReplyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reply sent"
+          },
+          "202": {
+            "description": "Rate limit hit — message queued and will send automatically. Result delivered via the 'message_sent' webhook event, or poll GET .../rate-limit/queue."
+          },
+          "400": {
+            "description": "The message has no such button or option, or it is this account's own message."
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Press a reply button or choose a list option",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
     "/v1/whatsapp/sessions/{id}/messages/{messageId}/react": {
       "post": {
         "description": "Send an empty `reaction` to remove an existing reaction.",
@@ -4812,7 +5013,8 @@
                             "type": "string"
                           },
                           "body": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Message text or media caption. For a list message, its description; for an interactive message, its text."
                           },
                           "type": {
                             "type": "string"
@@ -4831,6 +5033,115 @@
                             "type": "string",
                             "nullable": true,
                             "description": "Inline preview for image/sticker media when WhatsApp exposes one."
+                          },
+                          "interactive": {
+                            "type": "object",
+                            "nullable": true,
+                            "description": "Buttons, list, header and footer of a business message (reply buttons, lists, template and call-to-action buttons). Null for an ordinary message.",
+                            "properties": {
+                              "header": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "headerMedia": {
+                                "type": "string",
+                                "nullable": true,
+                                "enum": [
+                                  "image",
+                                  "video",
+                                  "document"
+                                ],
+                                "description": "Set when the header is media; the message then has media."
+                              },
+                              "footer": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "buttons": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "reply",
+                                        "url",
+                                        "call",
+                                        "copy",
+                                        "other"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "description": "Reply button id, as the sender's bot receives it when the button is tapped."
+                                    },
+                                    "url": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "phoneNumber": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "code": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "description": "Code a copy button copies."
+                                    }
+                                  }
+                                }
+                              },
+                              "list": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "buttonText": {
+                                    "type": "string",
+                                    "description": "Label of the button that opens the list."
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "sections": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "title": {
+                                          "type": "string",
+                                          "nullable": true
+                                        },
+                                        "rows": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "id": {
+                                                "type": "string",
+                                                "nullable": true
+                                              },
+                                              "title": {
+                                                "type": "string"
+                                              },
+                                              "description": {
+                                                "type": "string",
+                                                "nullable": true
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           },
                           "isStarred": {
                             "type": "boolean",
@@ -6604,6 +6915,88 @@
                       "type": "string",
                       "nullable": true,
                       "description": "Country the number is registered to, derived from the number itself (e.g. 'Bangladesh') — not a WhatsApp field. Null when the number cannot be parsed."
+                    },
+                    "business": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "A business account's profile; null for a personal account.",
+                      "properties": {
+                        "description": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "websites": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "email": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "address": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "hours": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "{ timezone, days: { mon: { mode: 'open_24h' | 'specific_hours' | 'appointment_only', hours?: [[openMinutes, closeMinutes]] }, … } }"
+                        },
+                        "memberSince": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "As WhatsApp words it, e.g. 'Joined in July, 2022'."
+                        }
+                      }
+                    },
+                    "chat": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "mediaCount": {
+                          "type": "integer"
+                        },
+                        "linkCount": {
+                          "type": "integer"
+                        },
+                        "docCount": {
+                          "type": "integer"
+                        },
+                        "ephemeralDuration": {
+                          "type": "integer",
+                          "description": "Disappearing-messages timer in seconds; 0 when off."
+                        },
+                        "starredLoaded": {
+                          "type": "integer",
+                          "description": "Starred messages among those loaded."
+                        }
+                      }
+                    },
+                    "recentMedia": {
+                      "type": "array",
+                      "description": "Latest photos and videos (up to 4) as small inline images.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "thumbnail": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -13613,7 +14006,7 @@
   "info": {
     "title": "Rimberio API",
     "description": "",
-    "version": "0.3.2",
+    "version": "0.3.3",
     "contact": {}
   },
   "tags": [],
@@ -13981,6 +14374,21 @@
         "required": [
           "to"
         ]
+      },
+      "InteractiveReplyDto": {
+        "type": "object",
+        "properties": {
+          "buttonId": {
+            "type": "string",
+            "description": "Id of the reply button to press (`interactive.buttons[].id`).",
+            "example": "menu:info"
+          },
+          "rowId": {
+            "type": "string",
+            "description": "Id of the list option to choose (`interactive.list.sections[].rows[].id`).",
+            "example": "slot:2026-11-30T04:00:00Z"
+          }
+        }
       },
       "ReactMessageDto": {
         "type": "object",

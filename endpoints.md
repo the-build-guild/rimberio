@@ -1,6 +1,6 @@
 # API reference
 
-Rimberio 0.3.2: 144 operations. [OpenAPI JSON](openapi.json). Your instance provides the interactive reference at /api-docs when enabled.
+Rimberio 0.3.3: 146 operations. [OpenAPI JSON](openapi.json). Your instance provides the interactive reference at /api-docs when enabled.
 
 Authenticate using either `Authorization: Bearer TOKEN` or `X-Bridge-Token: TOKEN`. Prefer scoped API keys. Public health and account-auth routes have their own policies. WhatsApp routes may require license activation.
 
@@ -132,6 +132,8 @@ Send responses: 201 means sent; 202 means queued. Observe `message_sent` or insp
 | POST | `/v1/whatsapp/sessions/{id}/messages/sticker` | Send a sticker |
 | GET | `/v1/whatsapp/sessions/{id}/messages/search` | Search messages |
 | GET | `/v1/whatsapp/sessions/{id}/messages/{messageId}/media` | Download a message's attached media |
+| GET | `/v1/whatsapp/sessions/{id}/messages/{messageId}/link-preview-image` | Get a link preview's image |
+| POST | `/v1/whatsapp/sessions/{id}/messages/{messageId}/interactive-reply` | Press a reply button or choose a list option |
 | POST | `/v1/whatsapp/sessions/{id}/messages/{messageId}/react` | React to a message |
 | POST | `/v1/whatsapp/sessions/{id}/messages/{messageId}/reply` | Reply to (quote) a message |
 | POST | `/v1/whatsapp/sessions/{id}/messages/{messageId}/star` | Star a message |
