@@ -16,6 +16,8 @@ The image requires PostgreSQL and persistent storage. Use the installer or Compo
 
 ![Several WhatsApp numbers in one inbox](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/multiple-accounts.png)
 
+![Each number's WhatsApp privacy settings](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/account-privacy.png)
+
 ![Interactive API reference](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/api-docs.png)
 
 ![Webhooks with delivery history](https://raw.githubusercontent.com/the-build-guild/rimberio/main/screenshots/webhooks.png)
@@ -45,10 +47,12 @@ For manual Compose deployment, provider instructions, cloud-init and Terraform:
 
 - Operator inbox with cached conversations, paginated history, media and live updates.
 - Business messages as WhatsApp shows them: reply buttons, lists, link previews and contact info with business profiles. Buttons and list options can be answered from the console or the API.
+- Messages handled as in WhatsApp: forward several at once, deleted messages stay in the conversation (a contact's deleted message stays readable, media included, when it arrived first), and more than three pinned chats.
+- Each linked number's WhatsApp account settings: profile photo, name and About, privacy (including "My contacts except…" and blocked contacts) and the business profile, from the console or the API.
 - REST API, webhooks, Server-Sent Events, queued sends and auto-reply rules.
 - Multiple WhatsApp numbers, scoped API keys, audit logs and session backup tools.
 - n8n community package: [`@thebuildguild/n8n-nodes-rimberio`](https://www.npmjs.com/package/@thebuildguild/n8n-nodes-rimberio).
-- Optional Swagger reference at `/api-docs`, controlled from the console.
+- Optional interactive API reference at `/api-docs` (light and dark, grouped by area, copyable endpoint URLs), controlled from the console.
 - Update notices in the console, and one-click updates with automatic backup and rollback on servers set up with the installer.
 
 [API documentation](https://github.com/the-build-guild/rimberio/blob/main/endpoints.md) · [n8n examples](https://github.com/the-build-guild/rimberio/blob/main/examples/n8n.md)

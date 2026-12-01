@@ -96,7 +96,6 @@
         ],
         "summary": "Recent operational log entries",
         "tags": [
-          "Logs",
           "Diagnostics"
         ]
       }
@@ -2152,6 +2151,816 @@
         ]
       }
     },
+    "/v1/whatsapp/sessions/{id}/me": {
+      "get": {
+        "description": "The linked WhatsApp account's name, about text and number, as WhatsApp Web's Profile screen shows them. The photo is at `GET /v1/whatsapp/sessions/{id}/contacts/{phone}/profile-pic`.",
+        "operationId": "SessionController_me",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "about": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isBusiness": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "This account's own profile",
+        "tags": [
+          "WhatsApp Auth"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/profile-picture": {
+      "delete": {
+        "description": "Contacts then see the default avatar.",
+        "operationId": "SessionController_deleteProfilePicture",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removal result"
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove this account's profile picture",
+        "tags": [
+          "WhatsApp Auth"
+        ]
+      },
+      "put": {
+        "description": "Replaces the linked account's profile photo. Accepts the same `url` or `base64`+`mimetype` pair as the media send endpoint. WhatsApp crops non-square images to a square automatically.",
+        "operationId": "SessionController_setProfilePicture",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProfilePictureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update result"
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set this account's profile picture",
+        "tags": [
+          "WhatsApp Auth"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/privacy": {
+      "get": {
+        "description": "The account's WhatsApp privacy choices, as in WhatsApp's Settings ▸ Privacy: `lastSeen`, `online`, `profilePicture`, `about`, `readReceipts`, `groupAdd`, `callAdd`, `messages` (values such as `all`, `contacts`, `contact_blacklist` (my contacts except…), `none`, `match_last_seen`), the blocked contacts, and for a business account its business profile.",
+        "operationId": "SessionController_privacy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Privacy settings"
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Privacy settings and blocked contacts",
+        "tags": [
+          "WhatsApp Auth"
+        ]
+      },
+      "put": {
+        "description": "Applies one choice the way WhatsApp's Settings ▸ Privacy does. Supported: `lastSeen` and `profilePicture` and `about` (all, contacts, none), `online` (all, match_last_seen), `readReceipts` (all, none), `groupAdd` (all, contacts). \"My contacts except…\" lists are managed on the phone.",
+        "operationId": "SessionController_setPrivacy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "setting",
+                  "value"
+                ],
+                "properties": {
+                  "setting": {
+                    "type": "string",
+                    "example": "lastSeen"
+                  },
+                  "value": {
+                    "type": "string",
+                    "example": "contacts"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The privacy settings after the change"
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change one privacy setting",
+        "tags": [
+          "WhatsApp Auth"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/privacy/except/{setting}": {
+      "get": {
+        "description": "For `lastSeen`, `profilePicture`, `about` or `groupAdd`: the contacts excluded from \"My contacts\" (`excluded`, as chat ids), read fresh from WhatsApp, and the saved contacts that can be picked (`contacts`: id, name, About).",
+        "operationId": "SessionController_privacyExcept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "setting",
+            "required": true,
+            "in": "path",
+            "description": "lastSeen, profilePicture, about or groupAdd",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The excluded contacts and the contacts that can be picked"
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "\"My contacts except…\" list of one privacy setting",
+        "tags": [
+          "WhatsApp Auth"
+        ]
+      },
+      "put": {
+        "description": "Sets `lastSeen`, `profilePicture`, `about` or `groupAdd` to \"My contacts except…\" with exactly the given contacts excluded, as WhatsApp's own dialog does (only the added and removed contacts are sent). An empty list excludes nobody.",
+        "operationId": "SessionController_setPrivacyExcept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "setting",
+            "required": true,
+            "in": "path",
+            "description": "lastSeen, profilePicture, about or groupAdd",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "contacts"
+                ],
+                "properties": {
+                  "contacts": {
+                    "type": "array",
+                    "maxItems": 10000,
+                    "items": {
+                      "type": "string",
+                      "example": "15551234567@c.us"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The privacy settings after the change"
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set \"My contacts except…\" for one privacy setting",
+        "tags": [
+          "WhatsApp Auth"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/business-profile": {
+      "put": {
+        "description": "For a WhatsApp Business account: changes the description, address, email, websites (up to 2) and business hours, as WhatsApp Business ▸ Business profile does. Only the fields sent change. `hours` is `{ timezone, config }` where `config` maps `sun`…`sat` to `{ mode }` (`open_24h`, `appointment_only`) or `{ mode: \"specific_hours\", hours: [[open, close]] }` in minutes after midnight (up to two ranges); a day left out is closed. The business name, About and photo are changed with `PUT …/profile` and `PUT …/profile-picture`; categories are changed on the phone.",
+        "operationId": "SessionController_editBusinessProfile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "address": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "hello@example.com"
+                  },
+                  "websites": {
+                    "type": "array",
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string",
+                      "example": "https://example.com"
+                    }
+                  },
+                  "hours": {
+                    "type": "object",
+                    "properties": {
+                      "timezone": {
+                        "type": "string",
+                        "example": "Europe/London"
+                      },
+                      "config": {
+                        "type": "object",
+                        "example": {
+                          "mon": {
+                            "mode": "specific_hours",
+                            "hours": [
+                              [
+                                540,
+                                1080
+                              ]
+                            ]
+                          },
+                          "sat": {
+                            "mode": "appointment_only"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The business profile after the change"
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit the business profile",
+        "tags": [
+          "WhatsApp Auth"
+        ]
+      }
+    },
     "/v1/whatsapp/sessions/{id}/profile": {
       "put": {
         "description": "Provide either or both fields.",
@@ -2239,98 +3048,6 @@
           }
         ],
         "summary": "Update this account's display name/status",
-        "tags": [
-          "WhatsApp Auth"
-        ]
-      }
-    },
-    "/v1/whatsapp/sessions/{id}/profile-picture": {
-      "put": {
-        "description": "Replaces the linked account's profile photo. Accepts the same `url` or `base64`+`mimetype` pair as the media send endpoint. WhatsApp crops non-square images to a square automatically.",
-        "operationId": "SessionController_setProfilePicture",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Session identifier",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetProfilePictureDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Update result"
-          },
-          "401": {
-            "description": "Missing or invalid token or browser session.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "integer",
-                      "example": 401
-                    },
-                    "message": {
-                      "type": "string",
-                      "example": "Missing or invalid token or browser session."
-                    },
-                    "error": {
-                      "type": "string",
-                      "example": "Unauthorized"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Your API key or account does not have the required scope.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "integer",
-                      "example": 403
-                    },
-                    "message": {
-                      "type": "string",
-                      "example": "Your API key or account does not have the required scope."
-                    },
-                    "error": {
-                      "type": "string",
-                      "example": "Forbidden"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "x-bridge-token": []
-          },
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Set this account's profile picture",
         "tags": [
           "WhatsApp Auth"
         ]
@@ -4528,6 +5245,10 @@
                           "pinned": {
                             "type": "boolean"
                           },
+                          "pinnedLocally": {
+                            "type": "boolean",
+                            "description": "Present and true when pinned in this app only, beyond WhatsApp's three-pin limit"
+                          },
                           "isMuted": {
                             "type": "boolean"
                           },
@@ -5149,6 +5870,40 @@
                           },
                           "isForwarded": {
                             "type": "boolean"
+                          },
+                          "revokedOriginal": {
+                            "type": "object",
+                            "nullable": true,
+                            "description": "Only on a contact's message of type `revoked`: what it said before its sender deleted it for everyone, when this server received it first.",
+                            "properties": {
+                              "body": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "hasMedia": {
+                                "type": "boolean"
+                              },
+                              "thumbnail": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Small data: URL preview of deleted media"
+                              },
+                              "filename": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "mimetype": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "timestamp": {
+                                "type": "integer",
+                                "nullable": true
+                              }
+                            }
                           },
                           "hasReaction": {
                             "type": "boolean"
@@ -5996,7 +6751,7 @@
     },
     "/v1/whatsapp/sessions/{id}/chats/{chatId}/pin": {
       "post": {
-        "description": "WhatsApp caps how many chats can be pinned at once — pinning beyond the limit may fail or bump an existing pin, depending on account state.",
+        "description": "WhatsApp allows three pinned chats. Up to that limit the chat is pinned in WhatsApp itself (and on the linked phone); beyond it, it is pinned in this app only and the response has `pinnedLocally: true`.",
         "operationId": "ChatsController_pin",
         "parameters": [
           {
@@ -14005,28 +14760,109 @@
   },
   "info": {
     "title": "Rimberio API",
-    "description": "",
-    "version": "0.3.3",
+    "description": "Rimberio self-hosted WhatsApp automation API: link WhatsApp sessions via QR or phone-number pairing code, then send/receive messages through a REST API.\n\n### Quick start\n1. **Authorize.** Click *Authorize* and paste a scoped API key (console ▸ Settings ▸ API keys) or your `BRIDGE_TOKEN`, without the `Bearer` prefix.\n2. **Link a number.** Create a session and scan its QR code (or use a pairing code), then use the session ID in `/v1/whatsapp/sessions/{id}/…` routes.\n3. **Send a message.** `201` means sent; `202` means queued. Follow queued sends through the `message_sent` webhook or the queue endpoint.\n\n### Conventions\n| | |\n|---|---|\n| **Authentication** | `Authorization: Bearer <token>` or `X-Bridge-Token: <token>`. API key scopes: `read`, `send`, `admin`. |\n| **Pagination** | Chats: `limit` and `offset`. Messages: `mode=recent` first, then `mode=older` with the returned `nextCursor`. |\n| **Media** | JSON with `mimetype`, `base64` and `filename`, not a binary stream. |\n| **Events** | Webhooks per session, or the live Server-Sent Events stream at `/v1/events`. |\n| **License** | WhatsApp routes need an activated license. |\n\n> **Try it out** sends real requests to this server, including edits and deletions. Credentials are kept only for this browser tab.",
+    "version": "0.3.4",
     "contact": {}
   },
-  "tags": [],
+  "tags": [
+    {
+      "name": "WhatsApp Auth",
+      "description": "Link and unlink WhatsApp numbers by QR code or phone-number pairing code"
+    },
+    {
+      "name": "Messages",
+      "description": "Send and fetch messages, chats and contacts"
+    },
+    {
+      "name": "Groups",
+      "description": "Create and manage WhatsApp groups"
+    },
+    {
+      "name": "Channels",
+      "description": "Follow, browse and look up WhatsApp channels"
+    },
+    {
+      "name": "Quick replies",
+      "description": "Saved replies per session, inserted with a shortcut"
+    },
+    {
+      "name": "Customer data",
+      "description": "Notes and chat lists kept by Rimberio, not by WhatsApp"
+    },
+    {
+      "name": "Auto-reply rules",
+      "description": "Keyword, regex and business-hours auto-replies, built in"
+    },
+    {
+      "name": "Webhooks",
+      "description": "Deliver incoming events to your own endpoint, per session"
+    },
+    {
+      "name": "Event stream",
+      "description": "Live Server-Sent Events feed of the events webhooks deliver, with no receiver to host"
+    },
+    {
+      "name": "Cloud API",
+      "description": "WhatsApp Business Cloud API-shaped facade backed by Rimberio sessions"
+    },
+    {
+      "name": "Rate limiting",
+      "description": "Per-session outbound send limits and queue status"
+    },
+    {
+      "name": "Proxy",
+      "description": "Per-session SOCKS4, SOCKS5 and HTTP(S) proxy"
+    },
+    {
+      "name": "Browser tuning",
+      "description": "Per-session Chromium launch options: headless, extra flags, user agent, viewport"
+    },
+    {
+      "name": "Config as code",
+      "description": "Export and import webhook, rate-limit, proxy, browser and rule settings as one JSON bundle"
+    },
+    {
+      "name": "API keys",
+      "description": "Create and revoke scoped API keys (read, send, admin)"
+    },
+    {
+      "name": "Audit log",
+      "description": "Every mutating request handled by this instance"
+    },
+    {
+      "name": "Updates",
+      "description": "Check for and install new Rimberio releases"
+    },
+    {
+      "name": "Diagnostics",
+      "description": "Health and operational logs"
+    }
+  ],
   "servers": [
     {
-      "url": "/",
-      "description": "This Rimberio instance"
+      "url": "{baseUrl}",
+      "description": "Your Rimberio server",
+      "variables": {
+        "baseUrl": {
+          "default": "https://rimberio.example.com",
+          "description": "Address the console is served from, without a trailing slash"
+        }
+      }
     }
   ],
   "components": {
     "securitySchemes": {
       "bearer": {
         "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "type": "http"
+        "bearerFormat": "TOKEN",
+        "type": "http",
+        "description": "Scoped API key or BRIDGE_TOKEN. Enter the raw token without the Bearer prefix."
       },
       "x-bridge-token": {
         "type": "apiKey",
         "in": "header",
-        "name": "X-Bridge-Token"
+        "name": "X-Bridge-Token",
+        "description": "Alternative header for a scoped API key or BRIDGE_TOKEN"
       }
     },
     "schemas": {
@@ -14989,5 +15825,54 @@
         ]
       }
     }
-  }
+  },
+  "externalDocs": {
+    "description": "Guides, installation and examples",
+    "url": "https://github.com/the-build-guild/rimberio"
+  },
+  "x-tagGroups": [
+    {
+      "name": "WhatsApp",
+      "tags": [
+        "WhatsApp Auth",
+        "Messages",
+        "Groups",
+        "Channels"
+      ]
+    },
+    {
+      "name": "Inbox and automation",
+      "tags": [
+        "Quick replies",
+        "Customer data",
+        "Auto-reply rules"
+      ]
+    },
+    {
+      "name": "Events and integrations",
+      "tags": [
+        "Webhooks",
+        "Event stream",
+        "Cloud API"
+      ]
+    },
+    {
+      "name": "Session settings",
+      "tags": [
+        "Rate limiting",
+        "Proxy",
+        "Browser tuning",
+        "Config as code"
+      ]
+    },
+    {
+      "name": "Administration",
+      "tags": [
+        "API keys",
+        "Audit log",
+        "Updates",
+        "Diagnostics"
+      ]
+    }
+  ]
 }

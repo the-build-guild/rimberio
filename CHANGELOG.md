@@ -1,13 +1,91 @@
 # Changelog
 
-## Unreleased
+## 0.3.4
 
+- Forwarding a message failed with "Internal server error" (console and
+  `POST …/messages/{messageId}/forward`). WhatsApp Web now loads its forwarding code only when
+  its own forward screen opens; Rimberio loads it before forwarding.
+- Console: forwarding works as in WhatsApp. **Forward** in a message's menu (or **Select
+  messages** in the chat menu) shows a checkbox beside every message and an "N selected" bar;
+  its forward button opens a chat picker over the conversation with search, checkboxes, a
+  preview of what is being forwarded and an optional message to send with it. The shortcut
+  beside a photo or video opens the picker directly.
+- Console: a message deleted for everyone stays in the conversation as "You deleted this
+  message" or "This message was deleted", with WhatsApp's icon, in italics and without ticks,
+  and the chat list shows the same. Deleting your own message for everyone used to remove it
+  from the open conversation while the chat list still showed the deletion.
+- A contact's message that they delete for everyone stays readable under "This message was
+  deleted": its text and its full photo, video, voice message or document, when Rimberio received
+  the message before the deletion (the file is fetched from WhatsApp at the moment of deletion and
+  kept next to the session data). Delete for me removes it, including the kept file. In the API such
+  messages carry `revokedOriginal`, and the media endpoint serves the kept file.
+- Photos no longer appear blurred: before WhatsApp Web has a full photo, its low-resolution preview
+  was sometimes delivered as the photo. Downloaded photos, videos, voice messages and documents are
+  also kept in the browser (up to 400 MB), so they show at full quality straight after a reload;
+  photos still loading show a spinner.
+- Console: the message box is WhatsApp's single rounded bar with **+** (attach), emoji, the text
+  and the mic/send button. Right-to-left text (Urdu, Arabic) is typed right-aligned, and the send
+  button no longer turns back into the mic when a menu opens while text is typed.
+- Console: the emoji picker follows WhatsApp's layout: category tabs on top, search, and sections
+  (Smileys & people, Animals & nature, Food & drink, Activity, Travel & places, Objects, Symbols,
+  Flags). It no longer shows horizontal scroll bars.
+- Console: pressing the mic on a plain-HTTP address explains that browsers allow the microphone
+  only on HTTPS pages, and how to allow it, instead of "not supported by this browser".
+- Each linked number's own WhatsApp settings, under **Sessions ▸ number ▸ WhatsApp account**:
+  **Profile** (change or remove the profile photo, edit the name and About, see the number),
+  **Privacy** (last seen and online, profile photo, About, read receipts, groups, blocked contacts
+  with Unblock; "My contacts except…" opens WhatsApp's contact picker to choose who is excluded)
+  and, for a business account, **Business profile** (edit the description, address,
+  business hours, email and websites; the category is shown). This replaces the session's old
+  name/About/photo-URL dialog. They open at once with what is already loaded and refresh in the
+  background. The Settings header opens the selected account's profile.
+- Settings ▸ **Chats** (Enter is send, spell check, replace text with emoji, such as :) with 🙂)
+  and **Help and feedback**. The theme stays under Appearance.
+- New API: `GET …/sessions/{id}/me`, `DELETE …/profile-picture`, `GET` and `PUT …/privacy`,
+  `GET` and `PUT …/privacy/except/{setting}`, `PUT …/business-profile`. `GET …/me` answers from WhatsApp Web's own copy instead of asking
+  WhatsApp's servers, which took up to several seconds.
+- Reading a contact's About and changing your own About failed with the current WhatsApp Web (it
+  moved About to a new "text status"); both work again.
+- The linked accounts show as online while the console is open in front, and offline shortly after
+  it is hidden or closed, as WhatsApp Web does (Settings ▸ Privacy ▸ "Show me online while Rimberio
+  is open"). Who can see it follows the account's "Last seen and online" privacy.
+- Console: in-chat search showed garbled characters instead of "Searching…".
+- Console: dropdowns (Audit Log filters, proxy type, business hours and others) use the console's
+  own style, and their open list is drawn in the console's menu colours in Chrome and Edge instead
+  of the system's grey list.
+- Console: a message you send no longer shows twice for a moment.
+- Console: delivery ticks use WhatsApp's own clock, single, double and blue icons. Messages typed
+  in the console are no longer held for the 2–5 s send spacing, so the single tick appears at
+  once; the per-minute and daily send limits still apply, and API sends are paced as before.
+- Chats: pin more than three chats. WhatsApp allows three pins, which stay in WhatsApp and on the
+  phone; further pins are kept by Rimberio (`pinnedLocally` in the chat list), and unpinning a
+  WhatsApp pin moves the longest-held Rimberio pin into the free slot.
 - Console: Settings ▸ Sessions ▸ Webhook shows the saved webhook (URL, events, enabled). It
   always showed an empty form, so saving it again could replace the configuration by mistake.
   The signing secret is never shown in full; the form says when one is saved and that saving
   with the secret field blank removes it.
+- API reference (`/api-docs`) redesigned: a header with links to the console, the OpenAPI file and
+  the guides; a quick-start and conventions overview; endpoint groups under five sections
+  (WhatsApp, Inbox and automation, Events and integrations, Session settings, Administration),
+  each described; copy buttons for the base URL and for every endpoint's full URL; and light and
+  dark themes that follow the console's theme setting. The sections are published in
+  `openapi.json` as `x-tagGroups`, and the endpoint list (`endpoints.md`) follows them.
+- API reference: the server list shows the address requests actually go to (for example
+  `https://wa.example.com`) instead of "/". The published `openapi.json` declares the server as
+  a `baseUrl` variable, which API clients such as Postman ask for, and now includes the same
+  introduction and endpoint group descriptions.
+- Console: Copy buttons did nothing when the console was opened over plain HTTP (for example on a
+  LAN address): new API keys, group invite links, license activation links, message text and
+  copy-code buttons. They copy now, and a new API key has a copy icon next to it.
+- Console: the settings drawer ends with the version (for example `v0.3.4`) and the update state
+  ("Up to date", "Update available: …", "Development build") instead of a tagline.
+- Console: buttons under business messages (links, calls, copy code, lists) are separated from the
+  message by a divider line, as in WhatsApp; the line was missing, so the buttons ran into the
+  message. Hovering a button no longer shows a highlight (it overlapped the bubble's edge) or
+  underlines link buttons. The download button on document cards gets its intended outline.
 - Documentation: README and Docker Hub screenshots of the console, the account switcher, linked
-  numbers, webhooks, API keys, auto-reply rules and the API reference (demo data only).
+  numbers, a number's privacy settings and business profile, webhooks, API keys, auto-reply rules
+  and the API reference (demo data only).
 - n8n publishing workflow supports npm trusted publishing (no stored npm token).
 
 ## 0.3.3

@@ -5,7 +5,7 @@ Self-hosted WhatsApp API, operator inbox and n8n integration. This public reposi
 ![Rimberio operator console: chat list and a business conversation with reply buttons, a menu list and call-to-action buttons](screenshots/inbox-business-chat.png)
 
 <details>
-<summary><strong>More screenshots</strong>: business messages, multiple numbers, webhooks, API</summary>
+<summary><strong>More screenshots</strong>: business messages, multiple numbers, account settings, webhooks, API</summary>
 
 #### Business messages
 
@@ -18,6 +18,8 @@ Self-hosted WhatsApp API, operator inbox and n8n integration. This public reposi
 | Switch between numbers, or see all chats together | Linked numbers and their settings |
 |---|---|
 | ![Account switcher](screenshots/multiple-accounts.png) | ![Linked numbers](screenshots/linked-numbers.png) |
+| **Each number's privacy settings**, as in WhatsApp | **Business profile**: description, address, hours, contact |
+| ![Privacy settings](screenshots/account-privacy.png) | ![Business profile](screenshots/business-profile.png) |
 
 #### Automation and API
 
@@ -41,7 +43,7 @@ Screenshots use invented demo contacts, businesses and keys.
 
 ## Deploy
 
-Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.3` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
+Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.4` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/the-build-guild/rimberio/main/install.sh -o install-rimberio.sh
@@ -58,6 +60,8 @@ For manual installation, copy `docker-compose.yml` and `.env.example`, generate 
 
 - Operator console: conversations, paginated history, media, calls, contacts, groups, status and channels.
 - Business messages as WhatsApp shows them: reply buttons, lists, link and call buttons, link previews; buttons and list options can be answered from the console or the API.
+- Messages handled as in WhatsApp: forward several at once, messages deleted for everyone stay in the conversation (a contact's deleted message stays readable, media included, when it arrived first), and pin more than three chats.
+- Each linked number's WhatsApp account settings from the console and the API: profile photo, name and About; privacy, including "My contacts except…" and blocked contacts; and the business profile (description, address, hours, email, websites).
 - REST API, webhooks, SSE event feed, queued sends and auto-reply rules.
 - Scoped API keys, audit logs, session backup and operational diagnostics.
 - [API guide](endpoints.md); enable Swagger in Settings to browse your instance's exact API at `/api-docs`. Download its OpenAPI document at `/api-docs-json`.
