@@ -57,6 +57,12 @@ For manual Compose deployment, provider instructions, cloud-init and Terraform:
 
 [API documentation](https://github.com/the-build-guild/rimberio/blob/main/endpoints.md) · [n8n examples](https://github.com/the-build-guild/rimberio/blob/main/examples/n8n.md)
 
+The console supports editable forwarding captions and fresh copies without the Forwarded
+label, cancellable document downloads, photo zoom and drawing controls, and preserves the
+conversation's scroll position when selecting messages. Edit is offered only where WhatsApp
+allows it. See the [release notes](https://github.com/the-build-guild/rimberio/blob/main/CHANGELOG.md)
+for details.
+
 ## Configuration and persistence
 
 The application listens on port **3000** inside the container. Mount persistent storage at **`/data`** for linked-session profiles and connect a persistent PostgreSQL database. The supplied Compose file configures both. Keep the application behind HTTPS and leave the database inaccessible from the public Internet.

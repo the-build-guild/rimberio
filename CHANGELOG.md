@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.5
+
+- Forward a media message with an edited or cleared caption, or choose **Send as a new
+  message** to send a text/media copy without the Forwarded label. Copies preserve document,
+  voice-note and sticker delivery. Unchanged captions still use a real forward. All copies
+  continue through the outbound rate limiter, including queued responses.
+- The forward picker finds existing chats from formatted international or local phone
+  numbers, and checks a number without an existing chat before offering it as a recipient.
+- **Edit** is offered only after WhatsApp confirms the message can be edited. The edit card
+  previews the text, Enter saves and Shift+Enter adds a line. The API returns HTTP 409 when
+  WhatsApp refuses an edit, and adds `GET /v1/whatsapp/sessions/{id}/messages/{messageId}/editable`.
+- Forward requests accept optional `caption` (up to 4096 characters) and `asNew` (boolean).
+  Existing requests containing only `chatId` retain their forwarding behavior.
+- Documents download only after a click, with progress and cancellation, and can be saved
+  again from the browser cache. Explicit downloads request the original file, not a thumbnail.
+- The photo viewer supports wheel and pinch zoom, dragging and double-click zoom. The photo
+  editor adds pencil colors and thicknesses, with working undo and redo.
+- Selecting messages keeps the conversation's scroll position. Quoted replies find their
+  original message in groups. Just-sent messages remain visible while history catches up.
+- WhatsApp system notices do not trigger incoming-message webhooks or auto-replies. Status
+  updates and channel posts do not trigger auto-replies.
+- Updated vulnerable matching, WebSocket and build-tool dependencies. Browser regressions
+  now run as part of the launch gate; the dependency gate checks exact reviewed advisory IDs
+  and rejects incomplete audit responses.
+- Docker builds accept both official Alpine mirror URL layouts and resume interrupted
+  runtime-package downloads from a cache per architecture, retaining signed package verification.
+
 ## 0.3.4
 
 - Forwarding a message failed with "Internal server error" (console and

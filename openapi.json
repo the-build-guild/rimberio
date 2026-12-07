@@ -4684,7 +4684,7 @@
     },
     "/v1/whatsapp/sessions/{id}/messages/{messageId}/forward": {
       "post": {
-        "description": "Forwards an existing message into another chat. WhatsApp marks forwarded messages as such to the recipient, and repeatedly-forwarded messages carry a 'forwarded many times' label that this endpoint cannot suppress. Deliberately routed through the same rate limiter as a normal send: a forward is an outbound message to the recipient and carries identical ban risk, so exempting it would be a hole in the safety story rather than a convenience.",
+        "description": "Forwards an existing message into another chat. WhatsApp marks forwarded messages as such to the recipient, and repeatedly-forwarded messages carry a 'forwarded many times' label that a real forward cannot suppress. Set `asNew` to send a fresh copy of a text or media message instead (no label), or give a `caption` that differs from a media message's own: WhatsApp cannot change a forwarded caption, so that also sends a fresh copy. Deliberately routed through the same rate limiter as a normal send: a forward is an outbound message to the recipient and carries identical ban risk, so exempting it would be a hole in the safety story rather than a convenience.",
         "operationId": "MessagesController_forward",
         "parameters": [
           {
@@ -4978,6 +4978,112 @@
         ]
       }
     },
+    "/v1/whatsapp/sessions/{id}/messages/{messageId}/editable": {
+      "get": {
+        "description": "WhatsApp's own check: the message must be yours, inside the edit window, and in a chat where WhatsApp allows editing.",
+        "operationId": "MessagesController_editable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Message id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether WhatsApp currently allows editing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "editable"
+                  ],
+                  "properties": {
+                    "editable": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether a sent message can still be edited",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
     "/v1/whatsapp/sessions/{id}/messages/{messageId}": {
       "put": {
         "description": "Only works on messages sent by this session, within WhatsApp's edit time window.",
@@ -5063,6 +5169,9 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "WhatsApp refused the edit: the edit window expired or this chat does not support editing."
           }
         },
         "security": [
@@ -14761,7 +14870,7 @@
   "info": {
     "title": "Rimberio API",
     "description": "Rimberio self-hosted WhatsApp automation API: link WhatsApp sessions via QR or phone-number pairing code, then send/receive messages through a REST API.\n\n### Quick start\n1. **Authorize.** Click *Authorize* and paste a scoped API key (console ▸ Settings ▸ API keys) or your `BRIDGE_TOKEN`, without the `Bearer` prefix.\n2. **Link a number.** Create a session and scan its QR code (or use a pairing code), then use the session ID in `/v1/whatsapp/sessions/{id}/…` routes.\n3. **Send a message.** `201` means sent; `202` means queued. Follow queued sends through the `message_sent` webhook or the queue endpoint.\n\n### Conventions\n| | |\n|---|---|\n| **Authentication** | `Authorization: Bearer <token>` or `X-Bridge-Token: <token>`. API key scopes: `read`, `send`, `admin`. |\n| **Pagination** | Chats: `limit` and `offset`. Messages: `mode=recent` first, then `mode=older` with the returned `nextCursor`. |\n| **Media** | JSON with `mimetype`, `base64` and `filename`, not a binary stream. |\n| **Events** | Webhooks per session, or the live Server-Sent Events stream at `/v1/events`. |\n| **License** | WhatsApp routes need an activated license. |\n\n> **Try it out** sends real requests to this server, including edits and deletions. Credentials are kept only for this browser tab.",
-    "version": "0.3.4",
+    "version": "0.3.5",
     "contact": {}
   },
   "tags": [
@@ -15259,6 +15368,16 @@
             "type": "string",
             "description": "Chat id (or bare phone number) to forward this message to.",
             "example": "15557654321@c.us"
+          },
+          "caption": {
+            "type": "string",
+            "description": "Media messages only: the caption the copy should carry. WhatsApp cannot change the caption of a real forward, so a caption that differs from the original sends the media as a new message instead (without the Forwarded label).",
+            "example": "Install the app from Google Play"
+          },
+          "asNew": {
+            "type": "boolean",
+            "description": "Send a fresh copy (text or media) instead of a forward, so the recipient sees no Forwarded or Forwarded many times label. Only text and media messages can be copied this way.",
+            "default": false
           }
         },
         "required": [

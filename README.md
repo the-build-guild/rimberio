@@ -43,7 +43,7 @@ Screenshots use invented demo contacts, businesses and keys.
 
 ## Deploy
 
-Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.4` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
+Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.5` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/the-build-guild/rimberio/main/install.sh -o install-rimberio.sh
@@ -67,6 +67,12 @@ For manual installation, copy `docker-compose.yml` and `.env.example`, generate 
 - [API guide](endpoints.md); enable Swagger in Settings to browse your instance's exact API at `/api-docs`. Download its OpenAPI document at `/api-docs-json`.
 - [n8n examples](examples/n8n.md) and [reverse proxies](examples/reverse-proxy.md).
 - [Release notes](CHANGELOG.md).
+
+Version 0.3.5 adds editable forwarding captions, sending a fresh copy without the Forwarded
+label, cancellable document downloads, and photo zoom and drawing controls. Edit is offered
+only where WhatsApp allows it, and selecting messages preserves the conversation's scroll
+position. See [release notes](CHANGELOG.md#035) and the
+[forward picker](screenshots/forward-message.png).
 
 ## n8n
 

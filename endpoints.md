@@ -1,6 +1,6 @@
 # API reference
 
-Rimberio 0.3.4: 153 operations. [OpenAPI JSON](openapi.json). Your instance provides the interactive reference at /api-docs when enabled.
+Rimberio 0.3.5: 154 operations. [OpenAPI JSON](openapi.json). Your instance provides the interactive reference at /api-docs when enabled.
 
 Authenticate using either `Authorization: Bearer TOKEN` or `X-Bridge-Token: TOKEN`. Prefer scoped API keys. Public health and account-auth routes have their own policies. WhatsApp routes may require license activation.
 
@@ -64,6 +64,7 @@ Send and fetch messages, chats and contacts.
 | POST | `/v1/whatsapp/sessions/{id}/messages/{messageId}/forward` | Forward a message to another chat |
 | POST | `/v1/whatsapp/sessions/{id}/messages/{messageId}/pin` | Pin a message in its chat |
 | POST | `/v1/whatsapp/sessions/{id}/messages/{messageId}/unpin` | Unpin a message |
+| GET | `/v1/whatsapp/sessions/{id}/messages/{messageId}/editable` | Whether a sent message can still be edited |
 | PUT | `/v1/whatsapp/sessions/{id}/messages/{messageId}` | Edit a sent message |
 | DELETE | `/v1/whatsapp/sessions/{id}/messages/{messageId}` | Delete a message |
 | GET | `/v1/whatsapp/sessions/{id}/chats` | List chats |

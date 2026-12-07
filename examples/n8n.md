@@ -41,6 +41,15 @@ Action-only workflows usually work with a `send` scoped key. Rimberio Trigger wo
 
 Admin surfaces remain available through the Rimberio console or a plain HTTP Request node.
 
+### Forwarding compatibility
+
+The 0.1.13 node's **Forward** operation sends a regular forward and keeps WhatsApp's
+Forwarded label. Rimberio 0.3.5 adds optional `caption` and `asNew` fields to
+`POST /v1/whatsapp/sessions/{id}/messages/{messageId}/forward`; use an HTTP Request node for
+those options after upgrading the application. Changing a media caption sends a fresh copy.
+These API additions do not require upgrading the community node or change its existing inputs.
+An edit refused by WhatsApp returns HTTP 409 rather than a successful `edited: false` result.
+
 ### Rimberio Trigger
 
 Registers its own webhook subscription with Rimberio when the workflow is activated and removes that subscription on deactivation.
