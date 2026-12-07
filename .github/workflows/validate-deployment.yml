@@ -1,5 +1,11 @@
 name: Validate deployment templates
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Candidate image version to test
+        required: true
+        type: string
   push:
     paths: ["deploy/**", ".github/workflows/validate-deployment.yml"]
   pull_request:
@@ -25,3 +31,86 @@ jobs:
       - run: terraform validate
       # All test providers are mocked. No cloud tokens or paid resources are used.
       - run: terraform test
+  image-smoke:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/validate-image-')
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    steps:
+      - name: Validate the candidate on native hardware
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${INPUT_VERSION:-${GITHUB_REF_NAME#validate-image-}}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          image="thebuildguild/rimberio:${version}-candidate"
+          docker pull "$image"
+          docker image inspect --format '{{json .RepoDigests}}' "$image"
+          test "$(docker run --rm --entrypoint node "$image" -p 'process.arch')" = "$EXPECTED_ARCH"
+          docker run --rm --entrypoint sh "$image" -c 'test -f /app/dist/main.js'
+          token=$(openssl rand -hex 32)
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$token"
+          echo "::add-mask::$password"
+          trap 'docker rm -f -v candidate-app candidate-db >/dev/null 2>&1 || true; docker network rm candidate-net >/dev/null 2>&1 || true' EXIT
+          docker network create candidate-net >/dev/null
+          docker run -d --name candidate-db --network candidate-net --tmpfs /var/lib/postgresql/data -e POSTGRES_DB=candidate -e POSTGRES_USER=candidate -e POSTGRES_PASSWORD="$password" postgres:16-alpine >/dev/null
+          for attempt in $(seq 1 60); do
+            docker exec candidate-db pg_isready -U candidate -d candidate >/dev/null 2>&1 && break
+            sleep 1
+          done
+          docker exec candidate-db pg_isready -U candidate -d candidate
+          docker run -d --name candidate-app --network candidate-net --tmpfs /data -e NODE_ENV=production -e DB_HOST=candidate-db -e DB_NAME=candidate -e DB_USER=candidate -e DB_PASSWORD="$password" -e BRIDGE_TOKEN="$token" -e EXPECTED_VERSION="$version" -e ENABLE_API_DOCS=false -e DISABLE_UPDATE_CHECK=true -e AUTH_REQUIRE_HTTPS=false "$image" >/dev/null
+          for attempt in $(seq 1 60); do
+            docker exec candidate-app node -e "fetch('http://127.0.0.1:3000/v1/health/live',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" >/dev/null 2>&1 && break
+            sleep 1
+          done
+          docker exec candidate-app ffmpeg -version >/dev/null
+          docker exec -i --user node candidate-app node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          (async () => {
+            const base = 'http://127.0.0.1:3000';
+            const headers = { authorization: 'Bearer ' + process.env.BRIDGE_TOKEN };
+            assert.equal(require('/app/package.json').version, process.env.EXPECTED_VERSION);
+            assert.match(fs.readFileSync('/proc/1/status', 'utf8'), /^Uid:\s+1000\s/m);
+            fs.writeFileSync('/data/native-smoke', 'ok'); fs.unlinkSync('/data/native-smoke');
+            assert.deepEqual(await (await fetch(base + '/v1/health/live')).json(), { status: 'ok' });
+            assert.equal((await fetch(base + '/v1/health')).status, 401);
+            const health = await fetch(base + '/v1/health', { headers });
+            assert.equal(health.status, 200);
+            assert.equal((await health.json()).version, process.env.EXPECTED_VERSION);
+            assert.equal((await fetch(base + '/v1/whatsapp/sessions', { headers })).status, 403);
+            assert.equal((await fetch(base + '/api-docs-json')).status, 404);
+            const ownerPassword = 'Smoke!' + crypto.randomBytes(16).toString('hex');
+            const post = (route, body, cookie) => fetch(base + '/v1/auth/' + route, { method: 'POST', headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+            const registration = await post('register-owner', { email: 'candidate@example.invalid', password: ownerPassword, displayName: 'Candidate smoke' });
+            assert.equal(registration.status, 201);
+            assert.equal((await registration.json()).user.role, 'owner');
+            const cookie = registration.headers.get('set-cookie').split(';')[0];
+            assert.equal((await fetch(base + '/v1/auth/me', { headers: { cookie } })).status, 200);
+            assert.equal((await post('register-owner', { email: 'second@example.invalid', password: ownerPassword })).status, 401);
+            await post('logout', {}, cookie);
+            assert.equal((await fetch(base + '/v1/auth/me', { headers: { cookie } })).status, 401);
+            assert.equal((await post('login', { login: 'candidate@example.invalid', password: ownerPassword })).status, 201);
+            const browser = await require('puppeteer').launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH, headless: true, timeout: 60000, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+            try {
+              const page = await browser.newPage();
+              await page.setContent('<title>Native candidate smoke</title>');
+              assert.equal(await page.title(), 'Native candidate smoke');
+              assert.equal(await page.evaluate(() => !!document.createElement('canvas').getContext('2d')), true);
+            } finally { await browser.close(); }
+            console.log('PASS native candidate startup, auth, owner setup, storage, FFmpeg and Chromium');
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE
