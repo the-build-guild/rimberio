@@ -1,6 +1,6 @@
 # API reference
 
-Rimberio 0.3.5: 154 operations. [OpenAPI JSON](openapi.json). Your instance provides the interactive reference at /api-docs when enabled.
+Rimberio 0.3.6: 165 operations. [OpenAPI JSON](openapi.json). Your instance provides the interactive reference at /api-docs when enabled.
 
 Authenticate using either `Authorization: Bearer TOKEN` or `X-Bridge-Token: TOKEN`. Prefer scoped API keys. Public health and account-auth routes have their own policies. WhatsApp routes may require license activation.
 
@@ -48,12 +48,14 @@ Send and fetch messages, chats and contacts.
 |---|---|---|
 | POST | `/v1/whatsapp/sessions/{id}/messages/text` | Send a text message |
 | POST | `/v1/whatsapp/sessions/{id}/messages/media` | Send a media message |
+| POST | `/v1/whatsapp/sessions/{id}/messages/file-upload` | Stream a file up to 2 GB |
 | POST | `/v1/whatsapp/sessions/{id}/messages/location` | Send a location message |
 | POST | `/v1/whatsapp/sessions/{id}/messages/poll` | Send a poll |
 | POST | `/v1/whatsapp/sessions/{id}/messages/contacts` | Send one or more WhatsApp contacts |
 | POST | `/v1/whatsapp/sessions/{id}/messages/call-link` | Generate a call link and send it |
 | POST | `/v1/whatsapp/sessions/{id}/messages/sticker` | Send a sticker |
 | GET | `/v1/whatsapp/sessions/{id}/messages/search` | Search messages |
+| GET | `/v1/whatsapp/sessions/{id}/messages/{messageId}/order` | Read an order message |
 | GET | `/v1/whatsapp/sessions/{id}/messages/{messageId}/media` | Download a message's attached media |
 | GET | `/v1/whatsapp/sessions/{id}/messages/{messageId}/link-preview-image` | Get a link preview's image |
 | POST | `/v1/whatsapp/sessions/{id}/messages/{messageId}/interactive-reply` | Press a reply button or choose a list option |
@@ -129,8 +131,12 @@ Follow, browse and look up WhatsApp channels.
 | Method | Path | Description |
 |---|---|---|
 | GET | `/v1/whatsapp/sessions/{id}/channels` | List channels this account follows |
+| POST | `/v1/whatsapp/sessions/{id}/channels` | Create a WhatsApp channel |
 | GET | `/v1/whatsapp/sessions/{id}/channels/discover` | Browse WhatsApp's channel directory (recommended/trending/popular/new, or a text search) |
 | GET | `/v1/whatsapp/sessions/{id}/channels/invite/{code}` | Look up a channel by its invite code (the part after whatsapp.com/channel/) |
+| GET | `/v1/whatsapp/sessions/{id}/channels/{channelId}` | Get channel details and current publishing permission |
+| PATCH | `/v1/whatsapp/sessions/{id}/channels/{channelId}` | Edit a channel name or description |
+| POST | `/v1/whatsapp/sessions/{id}/channels/{channelId}/mute` | Mute or unmute channel notifications |
 | POST | `/v1/whatsapp/sessions/{id}/channels/{channelId}/subscribe` | Follow a channel |
 | POST | `/v1/whatsapp/sessions/{id}/channels/{channelId}/unsubscribe` | Unfollow a channel |
 
@@ -157,7 +163,12 @@ Notes and chat lists kept by Rimberio, not by WhatsApp.
 | PUT | `/v1/whatsapp/sessions/{id}/customer-data/contacts/{chatId}/note` | Save or clear the Rimberio-owned note for a chat |
 | GET | `/v1/whatsapp/sessions/{id}/lists` | List Rimberio-owned chat lists |
 | POST | `/v1/whatsapp/sessions/{id}/lists` | Create a Rimberio-owned chat list |
+| PUT | `/v1/whatsapp/sessions/{id}/lists/{listId}` | Rename a Rimberio chat list |
 | DELETE | `/v1/whatsapp/sessions/{id}/lists/{listId}` | Delete a Rimberio-owned chat list |
+| PUT | `/v1/whatsapp/sessions/{id}/lists/{listId}/members` | Replace a Rimberio list's members without changing other lists |
+| PUT | `/v1/whatsapp/sessions/{id}/lists/{listId}/whatsapp-label` | Link a list to an existing WhatsApp Business label; null disconnects it |
+| POST | `/v1/whatsapp/sessions/{id}/lists/{listId}/sync` | Sync list members with its linked Business label |
+| PUT | `/v1/whatsapp/sessions/{id}/lists/{listId}/auto-sync` | Enable or disable automatic imports from a linked Business label |
 | GET | `/v1/whatsapp/sessions/{id}/lists/chat/{chatId}` | List all Rimberio lists and assignments for one chat |
 | PUT | `/v1/whatsapp/sessions/{id}/lists/chat/{chatId}` | Replace a chat's Rimberio list assignments |
 

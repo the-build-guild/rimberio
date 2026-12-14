@@ -30,6 +30,7 @@ on port 80 to get the certificate.
 server {
     listen 443 ssl http2;
     server_name wapi.example.com;
+    large_client_header_buffers 4 16k;
 
     ssl_certificate     /etc/letsencrypt/live/wapi.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/wapi.example.com/privkey.pem;
@@ -47,8 +48,13 @@ server {
         proxy_cache off;
         proxy_read_timeout 24h;
 
-        # Media uploads go through as request bodies; the default 1m limit rejects them.
-        client_max_body_size 64m;
+        # Stream files up to WhatsApp's 2 GB document limit. Avoid a second full
+        # temporary copy in Nginx and allow slow clients/uploads to complete.
+        client_max_body_size 2g;
+        client_body_timeout 1h;
+        proxy_http_version 1.1;
+        proxy_request_buffering off;
+        proxy_send_timeout 1h;
     }
 }
 
@@ -60,6 +66,10 @@ server {
 ```
 
 Get the certificate with `sudo certbot --nginx -d wapi.example.com`.
+
+The 2 GB limit is per binary file. The compatible JSON API still has its own encoded
+`API_BODY_LIMIT` (128 MiB by default). Upstream CDNs or hosting proxies may impose smaller
+limits; use a direct origin or configure those services accordingly for large uploads.
 
 ## Do not expose the database
 

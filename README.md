@@ -43,7 +43,7 @@ Screenshots use invented demo contacts, businesses and keys.
 
 ## Deploy
 
-Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.5` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
+Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.6` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/the-build-guild/rimberio/main/install.sh -o install-rimberio.sh
@@ -68,11 +68,11 @@ For manual installation, copy `docker-compose.yml` and `.env.example`, generate 
 - [n8n examples](examples/n8n.md) and [reverse proxies](examples/reverse-proxy.md).
 - [Release notes](CHANGELOG.md).
 
-Version 0.3.5 adds editable forwarding captions, sending a fresh copy without the Forwarded
-label, cancellable document downloads, and photo zoom and drawing controls. Edit is offered
-only where WhatsApp allows it, and selecting messages preserves the conversation's scroll
-position. See [release notes](CHANGELOG.md#035) and the
-[forward picker](screenshots/forward-message.png).
+Version 0.3.6 adds streamed chat documents up to 2 GB, private reading with local unread
+progress, WhatsApp-style custom lists and optional Business-label imports. It also improves
+contact identity matching, account names, channel publishing, connection recovery after sleep,
+and attachment layouts on phones and tablets. Product and order details are read-only;
+catalogue management stays in WhatsApp Business. See [release notes](CHANGELOG.md#036).
 
 ## n8n
 
@@ -91,6 +91,33 @@ To update by hand: compose pins the application version. Back up Postgres and se
 ## Account safety and licensing
 
 Rimberio uses an unofficial WhatsApp Web client. It cannot guarantee account safety or uninterrupted compatibility with WhatsApp changes. Use consent-based messaging and conservative limits. The application requires an active Rimberio license; the n8n plugin is MIT-licensed. Do not link a number you cannot afford to lose.
+
+## Support
+
+Open an issue with your version, expected behavior and sanitized diagnostics. Never post tokens, `.env`, session backups or customer messages.
+
+
+Custom chat lists can link to existing WhatsApp Business labels, with manual import/apply
+or opt-in automatic membership imports from WhatsApp. Automatic imports leave WhatsApp labels
+unchanged. Product messages show their carried details; order details are read-only. These
+features do not add catalogue management, checkout or native label creation/editing.
+
+## Upload request limits
+
+Console chat attachments use a streamed binary upload endpoint, supporting documents up to
+**2 GB per file** without base64 overhead. Select Document to preserve the original file,
+including photos and videos. Media mode uses WhatsApp's native preparation and format limits.
+The server spools uploads to temporary disk (4 GiB total pending capacity per process), deletes
+successful uploads and expires unsent files after 24 hours. Allow adequate temporary disk space.
+Queued uploads are held in memory and do not survive an application restart.
+
+API clients can use `POST /v1/whatsapp/sessions/:id/messages/file-upload` with raw
+`application/octet-stream` bytes, Content-Length and an `X-Upload-Metadata` header containing
+`encodeURIComponent(JSON.stringify({to,filename,mimetype,caption,mode:"document"}))`.
+The existing base64 JSON API remains available with a 128 MiB encoded request limit
+(`API_BODY_LIMIT=128mb`). This JSON setting does not limit binary uploads. Configure reverse
+proxies to allow the full binary file size and enough request time; do not raise JSON limits
+to several gigabytes. WhatsApp's account, file and format restrictions still apply.
 
 ## Support
 

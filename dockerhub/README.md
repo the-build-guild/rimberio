@@ -63,9 +63,26 @@ conversation's scroll position when selecting messages. Edit is offered only whe
 allows it. See the [release notes](https://github.com/the-build-guild/rimberio/blob/main/CHANGELOG.md)
 for details.
 
+Read privately without sending read receipts while clearing local unread badges; replies
+mark the chat read in WhatsApp. Attachment dialogs adapt to phones and tablets, and the
+inbox reconnects after sleep or network interruptions without replaying failed sends.
+
+Custom chat lists can link to existing WhatsApp Business labels, with manual import/apply
+or opt-in automatic membership imports from WhatsApp. Automatic imports leave WhatsApp labels
+unchanged. Product messages show their carried details; order details are read-only. These
+features do not add catalogue management, checkout or native label creation/editing.
+
 ## Configuration and persistence
 
 The application listens on port **3000** inside the container. Mount persistent storage at **`/data`** for linked-session profiles and connect a persistent PostgreSQL database. The supplied Compose file configures both. Keep the application behind HTTPS and leave the database inaccessible from the public Internet.
+
+Console chat attachments stream as binary files, supporting documents up to **2 GB per file**.
+Select Document to preserve photos/videos as files; media mode uses WhatsApp's native format
+and preparation limits. Temporary uploads require disk space (4 GiB total pending capacity
+per process), are deleted after success and expire after 24 hours. Pending uploads do not
+survive an application restart. Configure reverse proxies for large bodies and upload times.
+The compatible base64 JSON API retains a **128 MiB encoded request limit**, configurable
+with `API_BODY_LIMIT`; that setting does not restrict the streamed binary endpoint.
 
 `GET /v1/health/live` is the unauthenticated liveness endpoint. Detailed health at `/v1/health` requires authentication.
 

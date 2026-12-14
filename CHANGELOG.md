@@ -1,5 +1,101 @@
 # Changelog
 
+## Unreleased
+
+## 0.3.6
+
+Application release; the n8n package remains at 0.1.13. Existing installations can update
+the image without new Compose volumes or services. Review custom reverse-proxy limits
+before uploading large files; image updates do not replace proxy configurations.
+
+- Stream chat attachments through a binary upload endpoint. Support documents up to 2 GB
+  without base64 copies across the server and browser worker. Preserve native media/HD mode,
+  queue spacing, bounded temporary storage and retryable failures. Clean successful and expired
+  uploads; retain the existing JSON API for compatibility.
+- Update reverse-proxy examples for 2 GB binary uploads, long upload times and request
+  streaming. Document temporary storage requirements and the 24-hour pending-file expiry;
+  existing custom proxy configurations need the corresponding changes.
+- Keep build-only patch sources and verification tooling out of published image layers.
+- Update the ZIP dependency to fix a path-traversal advisory; keep dependency audit gates enabled.
+
+- Accept 64 MiB file uploads with base64 overhead by raising the default encoded request
+  limit to 128 MiB (configurable with API_BODY_LIMIT). Return an actionable 413 message.
+  Preserve Document mode when sending files, including image/video MIME types.
+
+- Add opt-in automatic imports from an existing WhatsApp Business label. Membership is
+  managed by WhatsApp while enabled; failures retain the last known members. Existing lists
+  stay manual by default. Imports do not change WhatsApp labels or send messages/read receipts.
+- Render product messages as readable cards using their carried details and thumbnail.
+  Keep opaque seller ids and encoded thumbnails out of displayed phone numbers/message text;
+  check current price and availability with the seller rather than inferring monetary units.
+
+- Publish channel photo/video updates with a bounded preview and optional caption. Keep
+  failed attachments for review without automatic retries. Open received channel media on
+  demand, and keep caption/Publish visible in phone and tablet layouts.
+- Keep native channel file pickers stable during background redraws and skip file-input
+  values during shared form restoration.
+
+- Merge phone/LID duplicates in custom-list member selection, Contacts and Send contacts.
+  Never show opaque WhatsApp identifiers as phone numbers. Improve member search, filter
+  spacing, avatar sizes and checkbox targets; retain unavailable existing members safely.
+- Add channel text publishing, name/description editing and notification muting. Publishing
+  uses existing rate limits; failed writes preserve drafts without automatic replay. Channel
+  roles control available actions. Selected updates can have their text copied.
+
+- Recover after sleep/hibernation and network outages through one shared connection check
+  and bounded retry backoff. Preserve the open conversation and unsent drafts, revalidate the
+  operator session, and reconnect live updates. Failed sends are not replayed. Genuine session
+  expiry opens sign-in once; stale pre-wake failures do not discard a newly verified session.
+- Keep attachment previews inside the visible viewport. Phones use a bottom sheet; larger
+  screens use a centered dialog. Toolbars wrap and image sizing adapts to tablet rotation and
+  the viewport remaining above an onscreen keyboard.
+
+- Create WhatsApp channels from an explicitly chosen account, with a name, description and
+  optional JPEG/PNG/WebP icon. Account eligibility is enforced by WhatsApp; creation requires
+  an administrator and is not retried automatically after an uncertain response.
+- Open order messages to inspect items, quantities and WhatsApp's supplied monetary strings.
+  Order details are read-only; this does not add checkout, payments or order processing.
+
+- Keep the selected custom list visible as a named filter chip with a scoped search prompt.
+  Fix oversized icons and vertical list names in the list manager, including its Sessions entry.
+- Use WhatsApp profile names when an operator alias is absent; session views expose
+  `profileName` separately from `friendlyName`. Remove duplicate Messaging links from Sessions.
+- Business accounts can open and copy their published catalogue link. Product creation,
+  editing and inventory management still take place in WhatsApp Business.
+
+- Align voice-message playback controls and time labels; use thinner waveform bars.
+- Keep React and Forward message shortcuts inside narrow conversations and make focused
+  shortcuts visible to keyboard users.
+- Move custom lists into the main chat filter menu with named New list and Manage lists actions.
+  Contacts keeps Saved/Not saved filters together, with Business/Blocked in More filters.
+  Account selectors show readable names and numbers without repeating numeric account names;
+  keyboard selection stays in the dropdown. The Accounts shortcut uses a person-and-phone icon.
+
+- Add **Read without sending read receipts** under Settings → Chats (off by default).
+  Reading clears Rimberio's unread badges locally without sending a WhatsApp receipt.
+  Local progress survives reopening the app; new messages in closed chats become unread.
+  Replying or choosing Send WhatsApp read receipt marks the conversation read in WhatsApp.
+  The preference covers every account in this browser; other linked devices can still send receipts.
+- Shared Settings no longer shows one linked account's profile. A single Accounts shortcut
+  opens Sessions; WhatsApp profile and privacy settings remain under each account.
+  The inbox account picker shows names, numbers, selection and unread badges.
+- Contacts adds Saved and Not saved filters based on WhatsApp's saved-contact flag, plus an
+  explicit account selector. A public display name does not imply a saved contact.
+  Contact listing no longer waits for every Business profile to load, and a malformed contact
+  is reported as skipped instead of failing the whole address book.
+- History adds account/period controls, outgoing-send totals, connection sample summaries,
+  a daily table and CSV export. Loading failures are shown as errors, not empty history.
+- Custom lists support naming, people/group selection, editing members and filters in the main inbox filter menu.
+  Existing lists are retained. Lists can connect to existing WhatsApp Business labels:
+  import label members into Rimberio, or explicitly apply saved members to WhatsApp while
+  preserving other labels. Create new Business labels in WhatsApp Business first. Deleting a
+  Rimberio list does not delete chats or its connected WhatsApp label.
+- Keep message actions inside the conversation pane, including short incoming messages.
+  Menus and pickers stay within the available screen space after scrolling or resizing;
+  long menus scroll so every action remains accessible on small screens.
+- Expanding reactions and using picker controls no longer closes the popover when its
+  contents redraw.
+
 ## 0.3.5
 
 - Forward a media message with an edited or cleared caption, or choose **Send as a new

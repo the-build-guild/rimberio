@@ -996,7 +996,7 @@
     },
     "/v1/whatsapp/sessions": {
       "get": {
-        "description": "Lists every WhatsApp session known to this instance and its current status.",
+        "description": "Lists every WhatsApp session known to this instance and its current status. profileName is the linked WhatsApp display name when available; friendlyName is a separate optional operator alias. Neither changes the session id or phoneNumber.",
         "operationId": "SessionController_list",
         "parameters": [],
         "responses": {
@@ -3351,6 +3351,110 @@
         ]
       }
     },
+    "/v1/whatsapp/sessions/{id}/messages/file-upload": {
+      "post": {
+        "description": "Send raw application/octet-stream bytes with Content-Length. X-Upload-Metadata is encodeURIComponent(JSON.stringify({to,filename,mimetype,caption,mode,hd})). Defaults: mimetype=application/octet-stream, caption=\"\", mode=document, hd=false. mode=media uses native photo/video/audio preparation, subject to WhatsApp format and media limits. Queued uploads expire after 24 hours.",
+        "operationId": "MessagesController_uploadDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Upload-Metadata",
+            "in": "header",
+            "description": "URI-encoded JSON metadata; keeps recipients and captions out of request URLs.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Document sent"
+          },
+          "202": {
+            "description": "Rate limit hit — message queued and will send automatically. Result delivered via the 'message_sent' webhook event, or poll GET .../rate-limit/queue."
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream a file up to 2 GB",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
     "/v1/whatsapp/sessions/{id}/messages/location": {
       "post": {
         "description": "Sends a pinned-location message (latitude/longitude, with an optional name/address label shown alongside the pin).",
@@ -3930,6 +4034,97 @@
           }
         ],
         "summary": "Search messages",
+        "tags": [
+          "Messages"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/messages/{messageId}/order": {
+      "get": {
+        "description": "Read-only product, quantity and total information supplied by WhatsApp for an existing order message in this account. Monetary strings are preserved as supplied; no local total calculation, checkout or order mutation is performed.",
+        "operationId": "MessagesController_order",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Session identifier",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Existing order message id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order details; up to 1,000 product rows, with itemCount and truncated."
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read an order message",
         "tags": [
           "Messages"
         ]
@@ -7507,7 +7702,7 @@
     },
     "/v1/whatsapp/sessions/{id}/contacts": {
       "get": {
-        "description": "Lists every contact known to this session.",
+        "description": "Lists saved and unsaved contact metadata without waiting for Business profile lookups. phoneId and aliases resolve phone/LID identities from the local cache; number is null when a phone number is unavailable. Opaque LID digits are not phone numbers. isMyContact identifies saved contacts; a public name alone does not. isWAContact indicates WhatsApp registration. skipped counts individual malformed records that could not be read.",
         "operationId": "ContactsController_list",
         "parameters": [
           {
@@ -11972,6 +12167,7 @@
     },
     "/v1/whatsapp/sessions/{id}/lists": {
       "get": {
+        "description": "List views include autoSync (default false), labelSyncedAt (last successful import), and labelSyncError. Automatic imports only change local membership.",
         "operationId": "CustomerDataController_lists",
         "parameters": [
           {
@@ -12221,6 +12417,497 @@
           }
         ],
         "summary": "Delete a Rimberio-owned chat list",
+        "tags": [
+          "Customer data"
+        ]
+      },
+      "put": {
+        "operationId": "CustomerDataController_renameList",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "listId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChatListDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a Rimberio chat list",
+        "tags": [
+          "Customer data"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/lists/{listId}/members": {
+      "put": {
+        "operationId": "CustomerDataController_setMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "listId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetListMembersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace a Rimberio list's members without changing other lists",
+        "tags": [
+          "Customer data"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/lists/{listId}/whatsapp-label": {
+      "put": {
+        "description": "Connecting alone does not change memberships. Create new labels in WhatsApp Business, then select one here.",
+        "operationId": "CustomerDataController_linkLabel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "listId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkListLabelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link a list to an existing WhatsApp Business label; null disconnects it",
+        "tags": [
+          "Customer data"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/lists/{listId}/sync": {
+      "post": {
+        "description": "Pull replaces Rimberio members from WhatsApp. Push adds/removes only the linked label, preserving other labels. Sync is explicit and may partially complete if WhatsApp becomes unavailable; retry safely after refreshing. No messages or read receipts are sent.",
+        "operationId": "CustomerDataController_syncLabel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "listId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncListLabelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sync list members with its linked Business label",
+        "tags": [
+          "Customer data"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/lists/{listId}/auto-sync": {
+      "put": {
+        "description": "Opt-in, WhatsApp-to-Rimberio membership imports about every five minutes while connected. Enabling immediately replaces local members. Membership is managed by the label until disabled. Does not modify WhatsApp or send messages/read receipts. Requires administrator scope.",
+        "operationId": "CustomerDataController_autoSyncLabel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "listId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoSyncListLabelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enable or disable automatic imports from a linked Business label",
         "tags": [
           "Customer data"
         ]
@@ -12763,6 +13450,95 @@
       }
     },
     "/v1/whatsapp/sessions/{id}/channels": {
+      "post": {
+        "description": "Creates a public channel on the selected linked account. Requires admin scope and WhatsApp channel-creation eligibility. Optional JPEG/PNG/WebP icon, at most 2 MiB. Does not retry creation automatically.",
+        "operationId": "ChannelController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChannelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a WhatsApp channel",
+        "tags": [
+          "Channels"
+        ]
+      },
       "get": {
         "operationId": "ChannelController_list",
         "parameters": [
@@ -13029,6 +13805,289 @@
           }
         ],
         "summary": "Look up a channel by its invite code (the part after whatsapp.com/channel/)",
+        "tags": [
+          "Channels"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/channels/{channelId}": {
+      "get": {
+        "operationId": "ChannelController_details",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get channel details and current publishing permission",
+        "tags": [
+          "Channels"
+        ]
+      },
+      "patch": {
+        "description": "Requires operator admin scope and a channel owner/admin role. Each request changes one field; no automatic retries.",
+        "operationId": "ChannelController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateChannelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a channel name or description",
+        "tags": [
+          "Channels"
+        ]
+      }
+    },
+    "/v1/whatsapp/sessions/{id}/channels/{channelId}/mute": {
+      "post": {
+        "operationId": "ChannelController_mute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelMuteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid token or browser session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 401
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Missing or invalid token or browser session."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Unauthorized"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your API key or account does not have the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Your API key or account does not have the required scope."
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Forbidden"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-bridge-token": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mute or unmute channel notifications",
         "tags": [
           "Channels"
         ]
@@ -14870,7 +15929,7 @@
   "info": {
     "title": "Rimberio API",
     "description": "Rimberio self-hosted WhatsApp automation API: link WhatsApp sessions via QR or phone-number pairing code, then send/receive messages through a REST API.\n\n### Quick start\n1. **Authorize.** Click *Authorize* and paste a scoped API key (console ▸ Settings ▸ API keys) or your `BRIDGE_TOKEN`, without the `Bearer` prefix.\n2. **Link a number.** Create a session and scan its QR code (or use a pairing code), then use the session ID in `/v1/whatsapp/sessions/{id}/…` routes.\n3. **Send a message.** `201` means sent; `202` means queued. Follow queued sends through the `message_sent` webhook or the queue endpoint.\n\n### Conventions\n| | |\n|---|---|\n| **Authentication** | `Authorization: Bearer <token>` or `X-Bridge-Token: <token>`. API key scopes: `read`, `send`, `admin`. |\n| **Pagination** | Chats: `limit` and `offset`. Messages: `mode=recent` first, then `mode=older` with the returned `nextCursor`. |\n| **Media** | JSON with `mimetype`, `base64` and `filename`, not a binary stream. |\n| **Events** | Webhooks per session, or the live Server-Sent Events stream at `/v1/events`. |\n| **License** | WhatsApp routes need an activated license. |\n\n> **Try it out** sends real requests to this server, including edits and deletions. Credentials are kept only for this browser tab.",
-    "version": "0.3.5",
+    "version": "0.3.6",
     "contact": {}
   },
   "tags": [
@@ -15143,6 +16202,11 @@
           "hd": {
             "type": "boolean",
             "description": "Request WhatsApp's HD media upload mode for supported images and videos.",
+            "default": false
+          },
+          "asDocument": {
+            "type": "boolean",
+            "description": "Send the file as a document, preserving document mode even for image/video MIME types. Not supported in channels.",
             "default": false
           },
           "voice": {
@@ -15830,6 +16894,62 @@
           "name"
         ]
       },
+      "SetListMembersDto": {
+        "type": "object",
+        "properties": {
+          "chatIds": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "chatIds"
+        ]
+      },
+      "LinkListLabelDto": {
+        "type": "object",
+        "properties": {
+          "labelId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Existing WhatsApp Business label id; null disconnects syncing"
+          }
+        },
+        "required": [
+          "labelId"
+        ]
+      },
+      "SyncListLabelDto": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "pull",
+              "push"
+            ],
+            "description": "Pull replaces local members from WhatsApp; push applies this list's members to its linked label, preserving other labels"
+          }
+        },
+        "required": [
+          "direction"
+        ]
+      },
+      "AutoSyncListLabelDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Opt in to automatic imports from the connected label. Replaces local members and makes membership managed by WhatsApp. Never changes WhatsApp labels."
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
       "SetChatListsDto": {
         "type": "object",
         "properties": {
@@ -15879,6 +16999,80 @@
             "maxLength": 4000
           }
         }
+      },
+      "ChannelPictureDto": {
+        "type": "object",
+        "properties": {
+          "mimetype": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "base64": {
+            "type": "string",
+            "description": "Base64 image data, at most 2 MiB decoded. No data-URL prefix."
+          }
+        },
+        "required": [
+          "mimetype",
+          "base64"
+        ]
+      },
+      "CreateChannelDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Public channel name."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "picture": {
+            "$ref": "#/components/schemas/ChannelPictureDto"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "UpdateChannelDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "name",
+              "description"
+            ],
+            "description": "One channel field to update."
+          },
+          "value": {
+            "type": "string",
+            "description": "Name (1–100 characters) or description (0–512 characters)."
+          }
+        },
+        "required": [
+          "field",
+          "value"
+        ]
+      },
+      "ChannelMuteDto": {
+        "type": "object",
+        "properties": {
+          "muted": {
+            "type": "boolean",
+            "description": "Mute channel notifications, or unmute them."
+          }
+        },
+        "required": [
+          "muted"
+        ]
       },
       "UpsertWebhookDto": {
         "type": "object",

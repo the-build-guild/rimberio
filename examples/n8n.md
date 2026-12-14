@@ -44,7 +44,7 @@ Admin surfaces remain available through the Rimberio console or a plain HTTP Req
 ### Forwarding compatibility
 
 The 0.1.13 node's **Forward** operation sends a regular forward and keeps WhatsApp's
-Forwarded label. Rimberio 0.3.5 adds optional `caption` and `asNew` fields to
+Forwarded label. Rimberio 0.3.5 and later support optional `caption` and `asNew` fields to
 `POST /v1/whatsapp/sessions/{id}/messages/{messageId}/forward`; use an HTTP Request node for
 those options after upgrading the application. Changing a media caption sends a fresh copy.
 These API additions do not require upgrading the community node or change its existing inputs.
@@ -62,6 +62,15 @@ Registers its own webhook subscription with Rimberio when the workflow is activa
 | Call Received | An incoming call arrives |
 
 Multiple n8n triggers can subscribe to the same WhatsApp session because Rimberio stores webhook subscriptions independently by URL.
+
+## Large file uploads
+
+Rimberio 0.3.6 adds the binary `POST /v1/whatsapp/sessions/:id/messages/file-upload`
+endpoint for documents up to 2 GB. The 0.1.13 community node's existing media actions
+remain JSON-based and retain the server's encoded JSON request limit (128 MiB by default).
+For large files, call the binary endpoint from an HTTP integration using raw file bytes,
+Content-Length and URI-encoded JSON in `X-Upload-Metadata`; see the
+[upload guide](../README.md#upload-request-limits) and [endpoint reference](../endpoints.md).
 
 ## Queued Sends
 
