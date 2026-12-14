@@ -92,10 +92,7 @@ To update by hand: compose pins the application version. Back up Postgres and se
 
 Rimberio uses an unofficial WhatsApp Web client. It cannot guarantee account safety or uninterrupted compatibility with WhatsApp changes. Use consent-based messaging and conservative limits. The application requires an active Rimberio license; the n8n plugin is MIT-licensed. Do not link a number you cannot afford to lose.
 
-## Support
-
-Open an issue with your version, expected behavior and sanitized diagnostics. Never post tokens, `.env`, session backups or customer messages.
-
+## Custom lists and Business details
 
 Custom chat lists can link to existing WhatsApp Business labels, with manual import/apply
 or opt-in automatic membership imports from WhatsApp. Automatic imports leave WhatsApp labels
