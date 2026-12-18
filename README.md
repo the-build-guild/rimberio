@@ -43,7 +43,7 @@ Screenshots use invented demo contacts, businesses and keys.
 
 ## Deploy
 
-Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.6` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
+Use a Linux VPS with at least 2 GB RAM (4 GB recommended), persistent storage, Docker and Compose. The image is `thebuildguild/rimberio:0.3.7` (also tagged `latest`), with Linux AMD64 and ARM64 support. Docker selects the matching architecture automatically.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/the-build-guild/rimberio/main/install.sh -o install-rimberio.sh

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.3.7
+
+Maintenance release with stability and security improvements. The n8n package remains at
+0.1.13. Existing installations can update the image without new Compose volumes or services.
+Keep the server connected to the internet while it first starts on the new version.
+
 ## 0.3.6
 
 Application release; the n8n package remains at 0.1.13. Existing installations can update

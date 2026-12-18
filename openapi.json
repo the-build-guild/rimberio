@@ -15929,7 +15929,7 @@
   "info": {
     "title": "Rimberio API",
     "description": "Rimberio self-hosted WhatsApp automation API: link WhatsApp sessions via QR or phone-number pairing code, then send/receive messages through a REST API.\n\n### Quick start\n1. **Authorize.** Click *Authorize* and paste a scoped API key (console ▸ Settings ▸ API keys) or your `BRIDGE_TOKEN`, without the `Bearer` prefix.\n2. **Link a number.** Create a session and scan its QR code (or use a pairing code), then use the session ID in `/v1/whatsapp/sessions/{id}/…` routes.\n3. **Send a message.** `201` means sent; `202` means queued. Follow queued sends through the `message_sent` webhook or the queue endpoint.\n\n### Conventions\n| | |\n|---|---|\n| **Authentication** | `Authorization: Bearer <token>` or `X-Bridge-Token: <token>`. API key scopes: `read`, `send`, `admin`. |\n| **Pagination** | Chats: `limit` and `offset`. Messages: `mode=recent` first, then `mode=older` with the returned `nextCursor`. |\n| **Media** | JSON with `mimetype`, `base64` and `filename`, not a binary stream. |\n| **Events** | Webhooks per session, or the live Server-Sent Events stream at `/v1/events`. |\n| **License** | WhatsApp routes need an activated license. |\n\n> **Try it out** sends real requests to this server, including edits and deletions. Credentials are kept only for this browser tab.",
-    "version": "0.3.6",
+    "version": "0.3.7",
     "contact": {}
   },
   "tags": [
